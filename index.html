@@ -2433,6 +2433,44 @@ function doGet(e) {
       el.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      <script>
+  // 產生今日天氣與待澆水植物的朗讀文字
+  function getPlantVoiceScript() {
+    const raw = localStorage.getItem("plant_story_v1");
+    let dueNames = [];
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        dueNames = (parsed.plants || []).filter(p => p.due).map(p => p.name);
+      } catch (e) {}
+    }
+
+    const weatherEl = document.querySelector("#weatherText, .weather-summary");
+    const weatherInfo = weatherEl ? weatherEl.textContent.trim() : "今天天氣晴朗舒適";
+
+    const waterPart = dueNames.length
+      ? `今天需要澆水或換水的植物有：${dueNames.join("、")}。`
+      : "今天沒有需要澆水的植物，植栽狀態都很棒。";
+
+    return `早安！${weatherInfo}。${waterPart}`;
+  }
+
+  // 若網址帶有 ?speak=1，開啟後自動朗讀一次
+  window.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("speak") === "1") {
+      setTimeout(() => {
+        const msg = getPlantVoiceScript();
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(msg);
+          utter.lang = "zh-TW";
+          window.speechSynthesis.speak(utter);
+        }
+      }, 600);
+    }
+  });
+</script>
     }
   </script>
 </body>
